@@ -1,13 +1,10 @@
-/*
- * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
- * Click nbfs://nbhost/SystemFileSystem/Templates/Classes/Class.java to edit this template
- */
 package com.mycompany.zidan;
 
 import net.sf.jasperreports.engine.*;
 import net.sf.jasperreports.view.JasperViewer;
 
 import javax.swing.*;
+import java.io.File;
 import java.io.InputStream;
 import java.sql.Connection;
 import java.util.HashMap;
@@ -15,9 +12,22 @@ import java.util.Map;
 
 public class LaporanDao {
 
-    /**
-     * Menampilkan jendela JasperViewer (Pratinjau Laporan sebelum dicetak/disimpan)
-     */
+    public void cetakLaporanAkun() {
+        tampilkanLaporan("laporan_akun.jrxml", null);
+    }
+
+    public void simpanPdfAkun() {
+        exportKePdfDenganDialog("laporan_akun.jrxml", "Laporan_Akun.pdf");
+    }
+
+    public void cetakLaporanLaptop() {
+        tampilkanLaporan("laporan_laptop.jrxml", null);
+    }
+
+    public void simpanPdfLaptop() {
+        exportKePdfDenganDialog("laporan_laptop.jrxml", "Laporan_Laptop.pdf");
+    }
+
     public void tampilkanLaporan(String namaFileJrxml, Map<String, Object> parameters) {
         try (Connection conn = DatabaseConfig.getDataSource().getConnection();
              InputStream reportStream = getClass().getResourceAsStream("/reports/" + namaFileJrxml)) {
@@ -30,17 +40,13 @@ public class LaporanDao {
                 return;
             }
 
-            // Kompilasi file .jrxml
             JasperReport jasperReport = JasperCompileManager.compileReport(reportStream);
-
-            // Isi laporan dengan data dari koneksi database
             JasperPrint jasperPrint = JasperFillManager.fillReport(
                     jasperReport,
                     (parameters != null) ? parameters : new HashMap<>(),
                     conn
             );
 
-            // Tampilkan JasperViewer (false = menutup viewer tidak menutup aplikasi utama)
             JasperViewer viewer = new JasperViewer(jasperPrint, false);
             viewer.setTitle("Preview Laporan - " + namaFileJrxml);
             viewer.setVisible(true);
@@ -54,13 +60,10 @@ public class LaporanDao {
         }
     }
 
-    /**
-     * Langsung ekspor laporan ke file PDF menggunakan dialog pemilihan folder (JFileChooser)
-     */
     public void exportKePdfDenganDialog(String namaFileJrxml, String defaultFileName) {
         JFileChooser fileChooser = new JFileChooser();
         fileChooser.setDialogTitle("Simpan Laporan PDF");
-        fileChooser.setSelectedFile(new java.io.File(defaultFileName));
+        fileChooser.setSelectedFile(new File(defaultFileName));
 
         int userSelection = fileChooser.showSaveDialog(null);
         if (userSelection == JFileChooser.APPROVE_OPTION) {
@@ -94,22 +97,4 @@ public class LaporanDao {
             }
         }
     }
-
-    // Method siap pakai untuk tombol UI
-    public void cetakLaporanAkun() {
-        tampilkanLaporan("laporan_akun.jrxml", new HashMap<>());
-    }
-
-    public void cetakLaporanLaptop() {
-        tampilkanLaporan("laporan_laptop.jrxml", new HashMap<>());
-    }
-
-    public void simpanPdfAkun() {
-        exportKePdfDenganDialog("laporan_akun.jrxml", "Laporan_Akun.pdf");
-    }
-
-    public void simpanPdfLaptop() {
-        exportKePdfDenganDialog("laporan_laptop.jrxml", "Laporan_Laptop.pdf");
-    }
 }
-

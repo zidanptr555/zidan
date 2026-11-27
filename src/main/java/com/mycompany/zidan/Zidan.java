@@ -8,14 +8,13 @@ package com.mycompany.zidan;
  *
  * @author user
  */
-public class Zidan {
 
+import javax.swing.SwingUtilities;
+
+public class Zidan {
     public static void main(String[] args) {
-        // Mengubah baris ini agar langsung membuka LoginForm saat program dijalankan
-        java.awt.EventQueue.invokeLater(new Runnable() {
-            public void run() {
-                new LoginForm().setVisible(true);
-            }
+        SwingUtilities.invokeLater(() -> {
+            new LoginForm().setVisible(true);
         });
     }
 }
